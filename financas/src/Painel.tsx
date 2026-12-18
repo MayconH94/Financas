@@ -1,7 +1,8 @@
 
 import { useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { useTema } from "./hooks/useTema";
+import { usePrivacidade } from "./hooks/usePrivacidade";
 import { calcularSaldo, formatarMoeda } from "./utils/dinheiro";
 import { useTransacoes } from "./hooks/useTransacoes";
 import FormularioTransacao from "./components/FormularioTransacao";
@@ -33,6 +34,8 @@ type Props = {
 
 export default function Painel({ usuario, email, onSair }: Props) {
   const { tema, alternar: alternarTema } = useTema();
+  // precisa ficar aqui no topo: re-renderizar o Painel atualiza todos os valores da tela
+  const { ocultos, alternar: alternarValores } = usePrivacidade();
   const { transacoes, carregando, erro, adicionar, editar, remover } = useTransacoes();
   const parcelas = useParcelamentos();
   const [mes, setMes] = useState(mesAtual());
@@ -87,6 +90,16 @@ export default function Painel({ usuario, email, onSair }: Props) {
         <div className="sidebar-rodape">
           <small>{email}</small>
           <Avatar usuario={usuario}/>
+          <button
+            type="button"
+            className="btn-tema"
+            onClick={alternarValores}
+            aria-pressed={ocultos}
+            aria-label={ocultos ? "Mostrar valores" : "Ocultar valores"}
+            title={ocultos ? "Mostrar valores" : "Ocultar valores"}
+          >
+            {ocultos ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
           <button
             type="button"
             className="btn-tema"

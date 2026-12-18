@@ -1,7 +1,18 @@
 import type { Transacao } from "../types/transacao";
 
+// Privacidade ("olho"): o app registra aqui uma função que diz se os valores devem ficar
+// ocultos. Fica neste arquivo, e não em um import do hook, para ele continuar puro: o servidor
+// MCP (mcp/) também usa estas funções e, sem registro, nada é ocultado.
+let valoresOcultos: () => boolean = () => false;
+export function definirOcultacao(fn: () => boolean) {
+  valoresOcultos = fn;
+}
+export const VALOR_OCULTO = "R$\u00A0••••";
+
 // 1990 -> "R$ 19,90". O Intl cuida do ponto, da vírgula e do símbolo.
+// Com os valores ocultos, devolve "R$ ••••" em todo o app.
 export function formatarMoeda(centavos: number): string {
+  if (valoresOcultos()) return VALOR_OCULTO;
   return (centavos / 100).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
